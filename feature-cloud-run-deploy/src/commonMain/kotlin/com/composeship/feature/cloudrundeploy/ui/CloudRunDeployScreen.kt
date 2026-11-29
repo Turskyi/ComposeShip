@@ -63,6 +63,9 @@ import com.composeship.core.ui.TechnicalGridBackground
 import composeship.core.generated.resources.Res
 import composeship.core.generated.resources.browse
 import composeship.core.generated.resources.cloud_run_deploy_title
+import composeship.core.generated.resources.cloud_run_info_text_desktop
+import composeship.core.generated.resources.cloud_run_info_text_mobile
+import composeship.core.generated.resources.cloud_run_info_title
 import composeship.core.generated.resources.deploy
 import composeship.core.generated.resources.deployed_successfully
 import composeship.core.generated.resources.deploying
@@ -132,11 +135,36 @@ fun CloudRunDeployScreen(
                      else androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
         ) {
             Column(modifier = Modifier.fillMaxSize().padding(24.dp)) {
-                Text(
-                    text = stringResource(Res.string.cloud_run_deploy_title),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(Res.string.cloud_run_deploy_title),
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.weight(1f)
+                    )
+                    val cloudRunTitle = stringResource(Res.string.cloud_run_info_title)
+                    val cloudRunText = if (platform.type == PlatformType.DESKTOP) {
+                        stringResource(Res.string.cloud_run_info_text_desktop)
+                    } else {
+                        stringResource(Res.string.cloud_run_info_text_mobile)
+                    }
+                    IconButton(
+                        onClick = {
+                            infoDialogTitle = cloudRunTitle
+                            infoDialogText = cloudRunText
+                            showInfoDialog = true
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Info,
+                            contentDescription = "Cloud Run Info"
+                        )
+                    }
+                }
 
                 Spacer(modifier = Modifier.height(16.dp))
 

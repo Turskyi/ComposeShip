@@ -61,6 +61,9 @@
     <string name="error_missing_gradlew">Missing gradlew wrapper</string>
 
     <string name="cloud_run_deploy_title">Google Cloud Run Deployer</string>
+    <string name="cloud_run_info_title">Google Cloud Run</string>
+    <string name="cloud_run_info_text_desktop">Google Cloud Run is a fully managed serverless platform that enables you to run stateless containers that are invocable via web requests or Pub/Sub events.\n\nThis feature allows you to build and deploy your containerized application directly to Cloud Run from a local project directory or a GitHub repository without requiring a local GCP SDK installation.\n\nLearn more in the official documentation: https://cloud.google.com/run/docs</string>
+    <string name="cloud_run_info_text_mobile">Google Cloud Run is a fully managed serverless platform that enables you to run stateless containers that are invocable via web requests or Pub/Sub events.\n\nThis feature allows you to build and deploy your containerized application directly to Cloud Run from a GitHub repository without requiring a local GCP SDK installation.\n\nLearn more in the official documentation: https://cloud.google.com/run/docs</string>
     <string name="gcloud_project_id_label">GCP Project ID</string>
     <string name="region_label">Region</string>
     <string name="service_name_label">Service Name</string>
