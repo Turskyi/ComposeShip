@@ -28,12 +28,13 @@ kotlin {
     wasmJs {
         browser()
     }
-    
+
+    @Suppress("DEPRECATION")
     androidLibrary {
        namespace = "com.composeship.core"
        compileSdk = libs.versions.android.compileSdk.get().toInt()
        minSdk = libs.versions.android.minSdk.get().toInt()
-    
+
        compilerOptions {
            jvmTarget = JvmTarget.JVM_11
        }
@@ -44,7 +45,7 @@ kotlin {
            isIncludeAndroidResources = true
        }
     }
-    
+
     sourceSets {
         androidMain.dependencies {
             implementation(libs.androidx.appcompat)
@@ -52,8 +53,14 @@ kotlin {
         commonMain.dependencies {
             api(libs.multiplatform.settings)
             api(libs.multiplatform.settings.no.arg)
+
+            @Suppress("DEPRECATION")
             implementation(compose.runtime)
+
+            @Suppress("DEPRECATION")
             implementation(compose.foundation)
+
+            @Suppress("DEPRECATION")
             implementation(compose.material3)
             api(libs.compose.components.resources)
         }
