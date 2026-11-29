@@ -18,6 +18,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.composeship.core.domain.platform.PlatformType
 import com.composeship.core.domain.platform.getPlatform
 import com.composeship.core.ui.TechnicalGridBackground
 import com.composeship.app.shared.generated.resources.Res
@@ -37,6 +38,16 @@ fun LandingPage(
 ) {
     val uriHandler = LocalUriHandler.current
     val platform = remember { getPlatform() }
+    val isMacDesktop = platform.type == PlatformType.DESKTOP && platform.isMac
+    val isWebPlatform = platform.type == PlatformType.WEB
+
+    val descriptionText = remember(platform) {
+        when {
+            isMacDesktop -> "Streamline your workflow with powerful developer and deployment utilities—ideal for Multiplatform projects and cross-framework development alike—including automated macOS releases, Cloud Run deployer, Firebase Hosting, secure password generation, and local Base64 encoding."
+            isWebPlatform -> "Streamline your workflow with powerful developer and deployment utilities—ideal for Multiplatform projects and cross-framework development alike—including Cloud Run deployer, Firebase Hosting, secure password generation, and local Base64 encoding."
+            else -> "Streamline your workflow with powerful developer and deployment utilities—ideal for Multiplatform projects and cross-framework development alike—including Cloud Run deployment, secure password generation, and local Base64 encoding."
+        }
+    }
 
     // TODO: Add App Store and Google Play badges here once published
     val screenshots = listOf<DrawableResource>(
@@ -82,7 +93,7 @@ fun LandingPage(
 
                 // Description
                 Text(
-                    text = "Streamline your workflow with tools designed specifically for the KMP ecosystem, including automated macOS releases, Cloud Run deployer, Firebase Hosting, secure password generation, and local Base64 encoding.",
+                    text = descriptionText,
                     style = MaterialTheme.typography.bodyLarge,
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -117,14 +128,23 @@ fun LandingPage(
                             color = MaterialTheme.colorScheme.primary
                         )
                         Divider()
-                        FeatureItem(
-                            title = "macOS Release Automation",
-                            description = "Go from build output to App Store Connect in minutes. Automated signing, notarization, and upload."
-                        )
-                        FeatureItem(
-                            title = "Cloud Run & Firebase Hosting",
-                            description = "Easily deploy your WASM web applications and containers to Google Cloud Run and Firebase Hosting."
-                        )
+                        if (isMacDesktop) {
+                            FeatureItem(
+                                title = "macOS Release Automation",
+                                description = "Go from build output to App Store Connect in minutes. Automated signing, notarization, and upload."
+                            )
+                        }
+                        if (isMacDesktop || isWebPlatform) {
+                            FeatureItem(
+                                title = "Cloud Run & Firebase Hosting",
+                                description = "Easily deploy your WASM web applications and containers to Google Cloud Run and Firebase Hosting."
+                            )
+                        } else {
+                            FeatureItem(
+                                title = "Cloud Run Deployment",
+                                description = "Easily deploy your containers and applications to Google Cloud Run."
+                            )
+                        }
                         FeatureItem(
                             title = "Security & Utility Tools",
                             description = "Generate robust passwords and encode files locally to Base64 without uploading any data to servers."
