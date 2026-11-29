@@ -9,6 +9,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -17,6 +18,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.composeship.core.domain.platform.getPlatform
 import com.composeship.core.ui.TechnicalGridBackground
 import com.composeship.app.shared.generated.resources.Res
 import com.composeship.app.shared.generated.resources.ComposeShip_Mac_Screenshot_1_macOS_Release_2880x1800
@@ -34,6 +36,7 @@ fun LandingPage(
     isWeb: Boolean = true
 ) {
     val uriHandler = LocalUriHandler.current
+    val platform = remember { getPlatform() }
 
     // TODO: Add App Store and Google Play badges here once published
     val screenshots = listOf<DrawableResource>(
@@ -173,6 +176,12 @@ fun LandingPage(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Text(
+                        text = "v${platform.version}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(" • ", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     TextButton(onClick = onNavigateToSupport) {
                         Text("Support")
                     }

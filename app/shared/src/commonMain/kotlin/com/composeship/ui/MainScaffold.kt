@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -99,6 +101,14 @@ fun MainScaffold(
                 drawerContent = {
                     if (compactLayout && !showOnboarding) {
                         ModalDrawerSheet {
+                            Spacer(Modifier.height(16.dp))
+                            Text(
+                                text = stringResource(Res.string.app_name),
+                                style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.padding(horizontal = 28.dp, vertical = 8.dp),
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            androidx.compose.material3.HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
                             navigationEntries.forEach { entry ->
                                 NavigationDrawerItem(
                                     selected = currentFeature == entry.feature,
@@ -113,6 +123,14 @@ fun MainScaffold(
                                     modifier = Modifier.padding(horizontal = 12.dp)
                                 )
                             }
+                            Spacer(Modifier.weight(1f))
+                            androidx.compose.material3.HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+                            Text(
+                                text = "Version ${platform.version}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 28.dp, vertical = 16.dp)
+                            )
                         }
                     }
                 }
