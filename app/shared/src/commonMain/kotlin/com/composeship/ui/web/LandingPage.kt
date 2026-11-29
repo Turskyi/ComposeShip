@@ -97,12 +97,6 @@ fun LandingPage(
                     ) {
                         Text("Launch App / Explore Tools")
                     }
-                    OutlinedButton(
-                        onClick = { uriHandler.openUri("https://github.com/Turskyi/ComposeShip") },
-                        shape = MaterialTheme.shapes.medium
-                    ) {
-                        Text("View on GitHub")
-                    }
                 }
 
                 // Featured Capabilities Card
