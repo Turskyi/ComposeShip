@@ -15,7 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.composeship.core.domain.platform.PlatformType
@@ -36,7 +35,6 @@ fun LandingPage(
     onNavigateToPrivacy: () -> Unit,
     isWeb: Boolean = true
 ) {
-    val uriHandler = LocalUriHandler.current
     val platform = remember { getPlatform() }
     val isMacDesktop = platform.type == PlatformType.DESKTOP && platform.isMac
     val isWebPlatform = platform.type == PlatformType.WEB
@@ -208,10 +206,6 @@ fun LandingPage(
                     Text(" • ", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     TextButton(onClick = onNavigateToPrivacy) {
                         Text("Privacy Policy")
-                    }
-                    Text(" • ", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    TextButton(onClick = { uriHandler.openUri("https://github.com/Turskyi/ComposeShip") }) {
-                        Text("GitHub Source")
                     }
                 }
             }
