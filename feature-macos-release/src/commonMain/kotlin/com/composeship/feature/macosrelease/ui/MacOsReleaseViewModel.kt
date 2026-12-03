@@ -90,19 +90,24 @@ class MacOsReleaseViewModel(
             val fileList = detectedFiles.toList()
             _state.update { it.copy(detectedApiKeyFiles = fileList) }
 
-            if (fileList.size == 1 && _state.value.apiKeyPath.isEmpty()) {
-                val p8File = fileList.first()
-                val filename = p8File.substringAfterLast("/")
-                val keyIdMatch =
-                    Regex("AuthKey_([A-Z0-9]{10})\\.p8").find(filename)
-                val detectedKeyId =
-                    keyIdMatch?.groupValues?.get(1) ?: _state.value.apiKeyId
+            if (_state.value.apiKeyPath.isEmpty() || !fileSystemService.exists(_state.value.apiKeyPath)) {
+                val currentKeyId = _state.value.apiKeyId
+                val bestMatch = if (currentKeyId.isNotBlank()) {
+                    fileList.firstOrNull { it.contains(currentKeyId, ignoreCase = true) }
+                } else {
+                    fileList.firstOrNull()
+                }
 
-                onCredentialsChanged(
-                    _state.value.apiIssuerId,
-                    detectedKeyId,
-                    p8File
-                )
+                if (bestMatch != null) {
+                    val filename = bestMatch.substringAfterLast("/")
+                    val keyIdMatch = Regex("AuthKey_([A-Z0-9]{10})\\.p8").find(filename)
+                    val detectedKeyId = keyIdMatch?.groupValues?.get(1) ?: currentKeyId
+                    onCredentialsChanged(
+                        _state.value.apiIssuerId,
+                        detectedKeyId,
+                        bestMatch
+                    )
+                }
             }
         }
     }
@@ -1265,6 +1270,10 @@ class MacOsReleaseViewModel(
             executeCommand(cmd, logCommand = true)
         }
 
+        if (!prepareAndSignAppExtensions(appPath, subproject, identity, provProfile)) {
+            return
+        }
+
         if (fileSystemService.exists(entitlementsPath)) {
             executeCommand(
                 listOf(
@@ -1509,6 +1518,217 @@ class MacOsReleaseViewModel(
             if (output is ProcessOutput.Stdout) bundleId = output.line.trim()
         }
         return bundleId
+    }
+
+    private suspend fun prepareAndSignAppExtensions(
+        appPath: String,
+        subproject: String,
+        identity: String,
+        appProvisioningProfile: String?
+    ): Boolean {
+        val plugInsPath = "$appPath/Contents/PlugIns"
+        if (!fileSystemService.exists(plugInsPath)) return true
+
+        val extensions = fileSystemService.listFiles(plugInsPath)
+            .filter { it.endsWith(".appex", ignoreCase = true) }
+        if (extensions.isEmpty()) return true
+
+        val profileDirectories = listOf(
+            "${_state.value.projectRoot}/src/desktopMain/entitlements",
+            "${_state.value.projectRoot}/src/main/entitlements",
+            "${_state.value.projectRoot}$subproject/src/desktopMain/entitlements",
+            "${_state.value.projectRoot}$subproject/src/main/entitlements"
+        ).filter(fileSystemService::exists)
+        val availableProfiles = profileDirectories.flatMap(fileSystemService::listFiles)
+            .filter {
+                (it.endsWith(".provisionprofile", ignoreCase = true) ||
+                    it.endsWith(".mobileprovision", ignoreCase = true)) &&
+                    it != appProvisioningProfile
+            }
+            .distinct()
+
+        for ((index, extensionPath) in extensions.withIndex()) {
+            val bundleId = getBundleId(extensionPath)
+            if (bundleId.isNullOrBlank()) {
+                return failExtensionSigning(
+                    "Could not read the bundle identifier for app extension $extensionPath."
+                )
+            }
+
+            val bundleName = extensionPath.substringAfterLast('/').substringBeforeLast('.')
+            if (!ensureAppExtensionDisplayName(extensionPath, bundleName)) {
+                return false
+            }
+
+            val profileNameBases = listOf(
+                bundleId,
+                bundleId.replace('.', '_'),
+                bundleId.substringAfterLast('.'),
+                bundleName,
+                "extension",
+                "app-extension"
+            )
+            val profileNames = profileNameBases.flatMap { name ->
+                listOf("$name.provisionprofile", "$name.mobileprovision")
+            }.map(String::lowercase).toSet()
+            val profile = availableProfiles.firstOrNull {
+                it.substringAfterLast('/').lowercase() in profileNames
+            } ?: availableProfiles.singleOrNull()
+
+            if (profile == null) {
+                val detail = if (availableProfiles.isEmpty()) {
+                    "No extension provisioning profile was found in $profileDirectories."
+                } else {
+                    "Multiple extension profiles were found; add one named for the extension bundle ID or name: " +
+                        availableProfiles.joinToString()
+                }
+                return failExtensionSigning(
+                    "Cannot sign app extension '$bundleId'. $detail"
+                )
+            }
+
+            appendLog("Embedding provisioning profile for app extension '$bundleId' from $profile...")
+            val embeddedProfile = "$extensionPath/Contents/embedded.provisionprofile"
+            if (executeCommand(listOf("cp", profile, embeddedProfile), logCommand = true) != 0) {
+                return failExtensionSigning(
+                    "Failed to embed the provisioning profile for app extension '$bundleId'."
+                )
+            }
+            if (!removeQuarantineAttributes(extensionPath)) {
+                return false
+            }
+
+            val safeBundleId = bundleId.map { if (it.isLetterOrDigit()) it else '_' }.joinToString("")
+            val profilePlist = "/tmp/composeship_extension_${safeBundleId}_$index.plist"
+            val entitlementsPath = "/tmp/composeship_extension_${safeBundleId}_$index.entitlements.plist"
+            val extractionScript = "set -e\n" +
+                "security cms -D -i ${shellQuote(profile)} > ${shellQuote(profilePlist)}\n" +
+                "/usr/libexec/PlistBuddy -x -c 'Print :Entitlements' ${shellQuote(profilePlist)} > ${shellQuote(entitlementsPath)}\n" +
+                "/usr/libexec/PlistBuddy -c 'Print :Entitlements:com.apple.application-identifier' ${shellQuote(profilePlist)}"
+            val (profileExitCode, profileApplicationIdentifier) = executeCommandAndCaptureOutput(
+                listOf("bash", "-c", extractionScript),
+                logCommand = true
+            )
+            if (profileExitCode != 0 || !profileMatchesBundleId(profileApplicationIdentifier, bundleId)) {
+                return failExtensionSigning(
+                    "Provisioning profile '$profile' does not authorize app extension '$bundleId' " +
+                        "(profile application identifier: '${profileApplicationIdentifier.trim()}')."
+                )
+            }
+
+            val sandboxEntitlementScript = "/usr/libexec/PlistBuddy -c 'Delete :com.apple.security.app-sandbox' " +
+                "${shellQuote(entitlementsPath)} >/dev/null 2>&1 || true\n" +
+                "/usr/libexec/PlistBuddy -c 'Add :com.apple.security.app-sandbox bool true' " +
+                shellQuote(entitlementsPath)
+            val sandboxExitCode = executeCommand(
+                listOf("bash", "-c", sandboxEntitlementScript),
+                logCommand = true
+            )
+            if (sandboxExitCode != 0) {
+                return failExtensionSigning(
+                    "Could not enable the required App Sandbox entitlement for app extension '$bundleId'."
+                )
+            }
+
+            appendLog("Signing app extension '$bundleId'...")
+            val signExitCode = executeCommand(
+                listOf(
+                    "codesign", "-s", identity, "-vvvv", "--timestamp", "--options", "runtime",
+                    "--entitlements", entitlementsPath, "--force", extensionPath
+                ),
+                logCommand = true
+            )
+            if (signExitCode != 0) {
+                return failExtensionSigning("Signing app extension '$bundleId' failed.")
+            }
+
+            val verifyExitCode = executeCommand(
+                listOf("codesign", "--verify", "--strict", "--verbose=4", extensionPath),
+                logCommand = true
+            )
+            if (verifyExitCode != 0) {
+                return failExtensionSigning("Signature verification failed for app extension '$bundleId'.")
+            }
+        }
+        return true
+    }
+
+    private suspend fun ensureAppExtensionDisplayName(extensionPath: String, bundleName: String): Boolean {
+        val infoPlist = "$extensionPath/Contents/Info.plist"
+        val displayName = bundleName.removeSuffix("Extension").ifBlank { bundleName }
+        val displayNameLiteral = "\"${displayName.replace("\\", "\\\\").replace("\"", "\\\"")}\""
+        val script = "if [ -n \"$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' " +
+            "${shellQuote(infoPlist)} 2>/dev/null)\" ]; then exit 0; fi\n" +
+            "if /usr/libexec/PlistBuddy -c ${shellQuote("Set :CFBundleDisplayName string $displayNameLiteral")} " +
+            "${shellQuote(infoPlist)} >/dev/null 2>&1; then exit 0; fi\n" +
+            "/usr/libexec/PlistBuddy -c ${shellQuote("Add :CFBundleDisplayName string $displayNameLiteral")} " +
+            shellQuote(infoPlist)
+        val exitCode = executeCommand(listOf("bash", "-c", script), logCommand = true)
+        if (exitCode != 0) {
+            return failExtensionSigning(
+                "Could not set CFBundleDisplayName in app extension Info.plist at $infoPlist."
+            )
+        }
+        return true
+    }
+
+    private suspend fun removeQuarantineAttributes(extensionPath: String): Boolean {
+        appendLog("Removing quarantine attributes from app extension at $extensionPath...")
+        val quotedPath = shellQuote(extensionPath)
+        val script = "set -e\n" +
+            "xattr -r -d com.apple.quarantine $quotedPath 2>/dev/null || true\n" +
+            "remaining=\$(xattr -lr $quotedPath)\n" +
+            "if printf '%s' \"\$remaining\" | grep -Fq 'com.apple.quarantine'; then\n" +
+            "  echo 'Quarantine attribute remains in app extension.' >&2\n" +
+            "  exit 1\n" +
+            "fi"
+        val exitCode = executeCommand(listOf("bash", "-c", script), logCommand = true)
+        if (exitCode != 0) {
+            return failExtensionSigning(
+                "Could not remove all com.apple.quarantine attributes from app extension '$extensionPath'."
+            )
+        }
+        return true
+    }
+
+    private fun profileMatchesBundleId(profileApplicationIdentifier: String, bundleId: String): Boolean {
+        val identifier = profileApplicationIdentifier.trim().substringAfter('.', "")
+        return identifier == bundleId ||
+            (identifier.endsWith(".*") && bundleId.startsWith(identifier.removeSuffix("*")))
+    }
+
+    private fun shellQuote(value: String): String = "'${value.replace("'", "'\\''")}'"
+
+    private fun failExtensionSigning(message: String): Boolean {
+        appendLog(message, LogType.Error)
+        _state.update { it.copy(releaseError = message) }
+        return false
+    }
+
+    private suspend fun executeCommandAndCaptureOutput(
+        command: List<String>,
+        directory: String? = null,
+        logCommand: Boolean = false
+    ): Pair<Int, String> {
+        if (logCommand) appendLog("Executing: ${command.joinToString(" ")}")
+        var exitCode = -1
+        val outputLines = mutableListOf<String>()
+        processService.execute(command, directory ?: _state.value.projectRoot)
+            .collect { output ->
+                when (output) {
+                    is ProcessOutput.Stdout -> {
+                        outputLines += output.line
+                        if (logCommand) appendLog(output.line)
+                    }
+                    is ProcessOutput.Stderr -> appendLog(output.line, LogType.Error)
+                    is ProcessOutput.Complete -> exitCode = output.exitCode
+                    is ProcessOutput.Error -> appendLog(
+                        output.throwable.message ?: "Unknown error",
+                        LogType.Error
+                    )
+                }
+            }
+        return exitCode to outputLines.joinToString("\n")
     }
 
     private suspend fun executeCommand(

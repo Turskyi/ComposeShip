@@ -11,21 +11,28 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.PlainTooltip
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
@@ -54,6 +61,7 @@ fun CredentialsStep(
 ) {
     val uriHandler = LocalUriHandler.current
     val apiPageUrl = "https://appstoreconnect.apple.com/access/integrations/api"
+    var showKeysHelp by remember { mutableStateOf(false) }
 
     Column {
         Text(
@@ -102,44 +110,42 @@ fun CredentialsStep(
             actionLabel = stringResource(Res.string.api_key_link_text)
         )
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(modifier = Modifier.weight(1f)) {
-                CredentialField(
-                    value = state.apiKeyPath,
-                    onValueChange = {
-                        viewModel.onCredentialsChanged(
-                            state.apiIssuerId,
-                            state.apiKeyId,
-                            it
-                        )
-                    },
-                    enabled = !state.isReleasing,
-                    label = stringResource(Res.string.api_key_path_label),
-                    helpText = stringResource(Res.string.api_key_path_help),
-                    isError = false,
-                    errorText = ""
-                )
-            }
-            Spacer(modifier = Modifier.width(8.dp))
-            Button(
-                onClick = { viewModel.onBrowseApiKey() },
-                enabled = !state.isReleasing,
-                modifier = Modifier.padding(top = 8.dp)
-            ) {
-                Text(stringResource(Res.string.browse))
-            }
-        }
-
         if (state.detectedApiKeyFiles.isNotEmpty()) {
             Spacer(modifier = Modifier.height(12.dp))
-            Text(
-                text = if (state.detectedApiKeyFiles.size == 1) "Auto-detected key:" else "Multiple keys found — select one to fill fields:",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = if (state.detectedApiKeyFiles.size == 1) "Auto-detected key:" else "Multiple keys found — select one to fill fields:",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                IconButton(
+                    onClick = { showKeysHelp = !showKeysHelp },
+                    modifier = Modifier.size(24.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.HelpOutline,
+                        contentDescription = "Help",
+                        tint = if (showKeysHelp) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            if (showKeysHelp) {
+                Surface(
+                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f),
+                    shape = MaterialTheme.shapes.small,
+                    modifier = Modifier.padding(top = 4.dp, bottom = 4.dp)
+                ) {
+                    Text(
+                        text = "These are auto-discovered App Store Connect private key files (.p8) found on your machine. Clicking one will automatically fill both the Key ID and API Key Path fields above.",
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(8.dp)
+                    )
+                }
+            }
             Spacer(modifier = Modifier.height(4.dp))
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
@@ -157,8 +163,12 @@ fun CredentialsStep(
                         },
                         state = rememberTooltipState()
                     ) {
+                        val isSelected = state.apiKeyPath == path ||
+                            (state.apiKeyPath.isNotBlank() && path.isNotBlank() &&
+                             state.apiKeyPath.substringAfterLast("/") == path.substringAfterLast("/"))
+
                         FilterChip(
-                            selected = state.apiKeyPath == path,
+                            selected = isSelected,
                             onClick = {
                                 val keyIdMatch =
                                     Regex("AuthKey_([A-Z0-9]{10})\\.p8").find(
@@ -191,14 +201,54 @@ fun CredentialsStep(
             }
         }
 
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(modifier = Modifier.weight(1f)) {
+                CredentialField(
+                    value = state.apiKeyPath,
+                    onValueChange = {
+                        viewModel.onCredentialsChanged(
+                            state.apiIssuerId,
+                            state.apiKeyId,
+                            it
+                        )
+                    },
+                    enabled = !state.isReleasing,
+                    label = stringResource(Res.string.api_key_path_label),
+                    helpText = stringResource(Res.string.api_key_path_help),
+                    isError = false,
+                    errorText = ""
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Button(
+                onClick = { viewModel.onBrowseApiKey() },
+                enabled = !state.isReleasing,
+                modifier = Modifier.padding(top = 8.dp)
+            ) {
+                Text(stringResource(Res.string.browse))
+            }
+        }
+
         Spacer(modifier = Modifier.height(16.dp))
+
+        val isCredentialsValid = state.apiIssuerId.isNotBlank() && state.isIssuerIdValid &&
+            state.apiKeyId.isNotBlank() && state.isKeyIdValid &&
+            state.apiKeyPath.isNotBlank()
 
         Row {
             OutlinedButton(onClick = { viewModel.previousStep() }) {
                 Text(stringResource(Res.string.back))
             }
             Spacer(modifier = Modifier.width(8.dp))
-            Button(onClick = { viewModel.nextStep() }) {
+            Button(
+                onClick = { viewModel.nextStep() },
+                enabled = isCredentialsValid && !state.isReleasing
+            ) {
                 Text(stringResource(Res.string.next))
             }
         }

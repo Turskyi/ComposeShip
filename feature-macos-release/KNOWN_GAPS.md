@@ -27,3 +27,7 @@ This file tracks gaps and ambiguities discovered in the reference docs (`AI_MACO
 - **Resolution**:
   1. Always explicitly specify the engine constructor on JVM, e.g., `HttpClient(CIO) { ... }`, to bypass runtime `ServiceLoader` reflection entirely.
   2. Maintain explicit ProGuard keep rules in `proguard-desktop-rules.pro` for `io.ktor.client.engine.cio.**` and `io.ktor.client.engine.**`.
+
+### 7. macOS App Extension Provisioning and Signing
+- **Gap**: A build can place `.appex` bundles under `Contents/PlugIns`, but signing only the host app leaves extensions without their own embedded provisioning profiles and signatures.
+- **Resolution**: The release flow discovers each `.appex`, resolves a matching profile from the app module's conventional entitlements directories, checks that the profile's application identifier authorizes the extension bundle ID, embeds the profile, ensures the extension has a display name and boolean App Sandbox entitlement, removes and verifies the absence of quarantine attributes recursively (including on the embedded profile), then signs and verifies it before the host app. Missing, mismatched, or ambiguous profiles stop the release. An application extension's `widget.provisionprofile` is supported through the generic bundle-ID-suffix matching rule; there is no product-specific extension path in ComposeShip.
