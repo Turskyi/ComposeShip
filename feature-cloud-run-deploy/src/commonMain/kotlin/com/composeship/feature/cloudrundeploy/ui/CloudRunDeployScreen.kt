@@ -131,8 +131,12 @@ fun CloudRunDeployScreen(
                 .padding(16.dp),
             color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
             shape = MaterialTheme.shapes.extraLarge,
-            border = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) null 
-                     else androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            border = if (MaterialTheme.colorScheme.background.luminance() < 0.5f)
+                null
+            else androidx.compose.foundation.BorderStroke(
+                1.dp,
+                MaterialTheme.colorScheme.outlineVariant
+            )
         ) {
             Column(modifier = Modifier.fillMaxSize().padding(24.dp)) {
                 Row(
@@ -146,12 +150,18 @@ fun CloudRunDeployScreen(
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.weight(1f)
                     )
-                    val cloudRunTitle = stringResource(Res.string.cloud_run_info_title)
-                    val cloudRunText = if (platform.type == PlatformType.DESKTOP) {
-                        stringResource(Res.string.cloud_run_info_text_desktop)
-                    } else {
-                        stringResource(Res.string.cloud_run_info_text_mobile)
-                    }
+                    val cloudRunTitle =
+                        stringResource(Res.string.cloud_run_info_title)
+                    val cloudRunText =
+                        if (platform.type == PlatformType.DESKTOP) {
+                            stringResource(
+                                Res.string.cloud_run_info_text_desktop,
+                                )
+                        } else {
+                            stringResource(
+                                Res.string.cloud_run_info_text_mobile,
+                                )
+                        }
                     IconButton(
                         onClick = {
                             infoDialogTitle = cloudRunTitle
@@ -176,20 +186,43 @@ fun CloudRunDeployScreen(
                     if (platform.type == PlatformType.DESKTOP) {
                         FilterChip(
                             selected = state.deploySource == DeploySource.LOCAL,
-                            onClick = { if (!state.isDeploying) viewModel.onDeploySourceChanged(DeploySource.LOCAL) },
+                            onClick = {
+                                if (!state.isDeploying)
+                                    viewModel.onDeploySourceChanged(
+                                    DeploySource.LOCAL
+                                )
+                            },
                             enabled = !state.isDeploying,
                             label = { Text("Local Project") },
-                            leadingIcon = { Icon(Icons.Default.Folder, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                            leadingIcon = {
+                                Icon(
+                                    Icons.Default.Folder,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
                         )
                         FilterChip(
                             selected = state.deploySource == DeploySource.GITHUB,
-                            onClick = { if (!state.isDeploying) viewModel.onDeploySourceChanged(DeploySource.GITHUB) },
+                            onClick = {
+                                if (!state.isDeploying)
+                                    viewModel.onDeploySourceChanged(
+                                    DeploySource.GITHUB
+                                )
+                            },
                             enabled = !state.isDeploying,
                             label = { Text("GitHub Repo") },
-                            leadingIcon = { Icon(Icons.AutoMirrored.Filled.Label, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                            leadingIcon = {
+                                Icon(
+                                    Icons.AutoMirrored.Filled.Label,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
                         )
                     } else {
-                        // On non-desktop, only GITHUB is available, make it non-clickable
+                        // On non-desktop, only GITHUB is available,
+                        // make it non-clickable
                         Surface(
                             shape = FilterChipDefaults.shape,
                             color = MaterialTheme.colorScheme.secondaryContainer,
@@ -198,7 +231,9 @@ fun CloudRunDeployScreen(
                             Row(
                                 modifier = Modifier.padding(horizontal = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                horizontalArrangement = Arrangement.spacedBy(
+                                    8.dp,
+                                    )
                             ) {
                                 Icon(
                                     Icons.AutoMirrored.Filled.Label,
@@ -222,7 +257,9 @@ fun CloudRunDeployScreen(
                 if (state.deploySource == DeploySource.LOCAL) {
                     OutlinedTextField(
                         value = state.projectRoot,
-                        onValueChange = { viewModel.onProjectRootChanged(it) },
+                        onValueChange = {
+                            viewModel.onProjectRootChanged(it)
+                        },
                         enabled = !state.isDeploying,
                         label = { Text(stringResource(Res.string.project_root_label)) },
                         modifier = Modifier.fillMaxWidth(),
@@ -235,18 +272,30 @@ fun CloudRunDeployScreen(
                             }
                         },
                         isError = state.projectValidationError != null,
-                        supportingText = { state.projectValidationError?.let { Text(it) } }
+                        supportingText = {
+                            state.projectValidationError?.let {
+                                Text(
+                                    it
+                                )
+                            }
+                        }
                     )
                 } else {
                     val githubValidationError = state.githubValidationError
                     Row(modifier = Modifier.fillMaxWidth()) {
                         OutlinedTextField(
                             value = state.githubRepoUrl,
-                            onValueChange = { viewModel.onGithubRepoUrlChanged(it) },
+                            onValueChange = {
+                                viewModel.onGithubRepoUrlChanged(
+                                    it
+                                )
+                            },
                             enabled = !state.isDeploying,
                             label = { Text("GitHub Repo URL") },
                             modifier = Modifier.weight(1f),
-                            placeholder = { Text("https://github.com/user/repo") },
+                            placeholder = {
+                                Text("https://github.com/user/repo")
+                            },
                             isError = state.githubRepoUrl.isNotBlank() && githubValidationError != null,
                             supportingText = {
                                 if (state.githubRepoUrl.isNotBlank() && githubValidationError != null) {
@@ -257,7 +306,9 @@ fun CloudRunDeployScreen(
                         Spacer(modifier = Modifier.width(8.dp))
                         OutlinedTextField(
                             value = state.githubBranch,
-                            onValueChange = { viewModel.onGithubBranchChanged(it) },
+                            onValueChange = {
+                                viewModel.onGithubBranchChanged(it)
+                            },
                             enabled = !state.isDeploying,
                             label = { Text("Branch") },
                             modifier = Modifier.width(120.dp),
@@ -273,35 +324,54 @@ fun CloudRunDeployScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     OutlinedTextField(
                         value = state.gcloudProjectId,
-                        onValueChange = { viewModel.onGcloudProjectIdChanged(it) },
+                        onValueChange = {
+                            viewModel.onGcloudProjectIdChanged(it)
+                        },
                         enabled = !state.isDeploying,
                         label = { Text(stringResource(Res.string.gcloud_project_id_label)) },
                         modifier = Modifier.weight(1f),
                         trailingIcon = {
-                            val canAutoFetch = (state.deploySource == DeploySource.LOCAL && state.projectRoot.isNotEmpty()) || 
-                                              (state.deploySource == DeploySource.GITHUB)
-                            
+                            val isGithubValid =
+                                state.githubRepoUrl.isNotBlank() && viewModel.validateGithubConfig() == null
+                            val canAutoFetch =
+                                (state.deploySource == DeploySource.LOCAL && state.projectRoot.isNotEmpty()) ||
+                                        (state.deploySource == DeploySource.GITHUB && isGithubValid)
+
                             if (canAutoFetch && !state.autoFetchFailed) {
                                 IconButton(
-                                    onClick = { viewModel.autoFetchProjectId() },
+                                    onClick = {
+                                        viewModel.autoFetchProjectId()
+                                    },
                                     enabled = !state.isAutoFetchingProjectId && !state.isDeploying
                                 ) {
                                     if (state.isAutoFetchingProjectId) {
-                                        CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(
+                                                20.dp
+                                            ), strokeWidth = 2.dp
+                                        )
                                     } else {
                                         Icon(
                                             imageVector = Icons.Default.AutoFixHigh,
                                             contentDescription = "Auto-fetch project ID",
-                                            tint = if (state.isDeploying) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.primary
+                                            tint = if (state.isDeploying)
+                                                MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.primary
                                         )
                                     }
                                 }
                             } else {
-                                val title = stringResource(Res.string.gcloud_project_id_info_title)
-                                val text = stringResource(Res.string.gcloud_project_id_info_text)
+                                val title =
+                                    stringResource(Res.string.gcloud_project_id_info_title)
+                                val text =
+                                    stringResource(
+                                        Res.string.gcloud_project_id_info_text,
+                                        )
                                 IconButton(onClick = {
                                     infoDialogTitle = title
                                     infoDialogText = text
@@ -318,7 +388,9 @@ fun CloudRunDeployScreen(
                     Spacer(modifier = Modifier.width(16.dp))
                     OutlinedTextField(
                         value = state.region,
-                        onValueChange = { viewModel.onRegionChanged(it) },
+                        onValueChange = {
+                            viewModel.onRegionChanged(it)
+                        },
                         enabled = !state.isDeploying,
                         label = { Text(stringResource(Res.string.region_label)) },
                         modifier = Modifier.weight(1f)
@@ -327,7 +399,10 @@ fun CloudRunDeployScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.CenterEnd
+                ) {
                     ExposedDropdownMenuBox(
                         expanded = servicesExpanded,
                         onExpandedChange = {
@@ -340,16 +415,30 @@ fun CloudRunDeployScreen(
                     ) {
                         OutlinedTextField(
                             value = state.serviceName,
-                            onValueChange = { viewModel.onServiceNameChanged(it) },
+                            onValueChange = {
+                                viewModel.onServiceNameChanged(it)
+                            },
                             enabled = !state.isDeploying,
                             label = { Text(stringResource(Res.string.service_name_label)) },
-                            modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable, true).fillMaxWidth(),
+                            modifier = Modifier.menuAnchor(
+                                MenuAnchorType.PrimaryNotEditable,
+                                true,
+                            ).fillMaxWidth(),
                             trailingIcon = {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    ) {
                                     if (state.isFetchingServices) {
-                                        CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(
+                                                20.dp
+                                            ), strokeWidth = 2.dp
+                                        )
                                     } else {
-                                        Icon(Icons.Default.ExpandMore, contentDescription = null)
+                                        Icon(
+                                            Icons.Default.ExpandMore,
+                                            contentDescription = null
+                                        )
                                     }
                                     Spacer(modifier = Modifier.width(40.dp))
                                 }
@@ -362,7 +451,13 @@ fun CloudRunDeployScreen(
                         ) {
                             if (state.availableServices.isEmpty() && !state.isFetchingServices) {
                                 DropdownMenuItem(
-                                    text = { Text(stringResource(Res.string.no_services_found)) },
+                                    text = {
+                                        Text(
+                                            stringResource(
+                                                Res.string.no_services_found,
+                                                ),
+                                            )
+                                    },
                                     onClick = { servicesExpanded = false }
                                 )
                             }
@@ -370,7 +465,9 @@ fun CloudRunDeployScreen(
                                 DropdownMenuItem(
                                     text = { Text(service) },
                                     onClick = {
-                                        viewModel.onServiceNameChanged(service)
+                                        viewModel.onServiceNameChanged(
+                                            service,
+                                            )
                                         servicesExpanded = false
                                     }
                                 )
@@ -378,8 +475,12 @@ fun CloudRunDeployScreen(
                         }
                     }
 
-                    val serviceTitle = stringResource(Res.string.service_name_info_title)
-                    val serviceText = stringResource(Res.string.service_name_info_text)
+                    val serviceTitle =
+                        stringResource(Res.string.service_name_info_title)
+                    val serviceText =
+                        stringResource(
+                            Res.string.service_name_info_text,
+                            )
                     IconButton(
                         onClick = {
                             infoDialogTitle = serviceTitle
@@ -389,7 +490,10 @@ fun CloudRunDeployScreen(
                         },
                         modifier = Modifier.padding(end = 4.dp)
                     ) {
-                        Icon(imageVector = Icons.Default.Info, contentDescription = "Service Name Info")
+                        Icon(
+                            imageVector = Icons.Default.Info,
+                            contentDescription = "Service Name Info"
+                        )
                     }
                 }
 
@@ -398,7 +502,10 @@ fun CloudRunDeployScreen(
                 val canDeploy = if (state.deploySource == DeploySource.LOCAL) {
                     state.isProjectValid && state.gcloudProjectId.isNotEmpty()
                 } else {
-                    state.gcloudProjectId.isNotEmpty() && viewModel.validateGithubConfig(state.githubRepoUrl, state.githubBranch) == null
+                    state.gcloudProjectId.isNotEmpty() && viewModel.validateGithubConfig(
+                        state.githubRepoUrl,
+                        state.githubBranch
+                    ) == null
                 }
 
                 Row(
@@ -410,8 +517,14 @@ fun CloudRunDeployScreen(
                         enabled = !state.isDeploying && canDeploy,
                         modifier = Modifier.weight(1f),
                         colors = ButtonDefaults.buttonColors(
-                            disabledContainerColor = if (state.isDeploying) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
-                            disabledContentColor = if (state.isDeploying) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                            disabledContainerColor = if (state.isDeploying)
+                                MaterialTheme.colorScheme.primary
+                            else
+                                MaterialTheme.colorScheme.surfaceVariant,
+                            disabledContentColor = if (state.isDeploying)
+                                MaterialTheme.colorScheme.onPrimary
+                            else
+                                MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     ) {
                         if (state.isDeploying) {
@@ -433,7 +546,9 @@ fun CloudRunDeployScreen(
                     if (state.isDeploying) {
                         Button(
                             onClick = { viewModel.stopDeploy() },
-                            modifier = Modifier.height(ButtonDefaults.MinHeight),
+                            modifier = Modifier.height(
+                                ButtonDefaults.MinHeight,
+                                ),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.errorContainer,
                                 contentColor = MaterialTheme.colorScheme.onErrorContainer
@@ -458,12 +573,20 @@ fun CloudRunDeployScreen(
                     )
                     IconButton(
                         onClick = {
-                            val text = state.deployLogs.joinToString("\n") { it.message }
+                            val text =
+                                state.deployLogs.joinToString(
+                                    "\n",
+                                    ) {
+                                    it.message
+                                }
                             clipboardManager.setText(AnnotatedString(text))
                         },
                         enabled = state.deployLogs.isNotEmpty()
                     ) {
-                        Icon(Icons.Default.ContentCopy, contentDescription = "Copy logs")
+                        Icon(
+                            Icons.Default.ContentCopy,
+                            contentDescription = "Copy logs"
+                        )
                     }
                 }
 
@@ -472,7 +595,9 @@ fun CloudRunDeployScreen(
                         .fillMaxWidth()
                         .weight(1f)
                         .background(
-                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                            MaterialTheme.colorScheme.surfaceVariant.copy(
+                                alpha = 0.3f,
+                                ),
                             MaterialTheme.shapes.medium
                         )
                         .padding(8.dp)
@@ -505,7 +630,7 @@ fun CloudRunDeployScreen(
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
-                
+
                 if (state.deploySuccess) {
                     Text(
                         stringResource(Res.string.deployed_successfully),
