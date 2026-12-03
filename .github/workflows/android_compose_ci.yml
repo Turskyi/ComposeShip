@@ -1,6 +1,10 @@
 name: Upload Android Build to App Tester
 
-on: [ push ]
+on:
+  workflow_run:
+    workflows: ["Regression Unit Tests"]
+    types:
+      - completed
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -10,9 +14,12 @@ jobs:
   build:
     name: Build Compose Multiplatform (Android)
     runs-on: ubuntu-latest
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
 
     steps:
-      - uses: actions/checkout@v2.3.3
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
 
       - name: Write google-services.json file
         run: |

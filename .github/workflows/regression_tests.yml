@@ -58,7 +58,7 @@ jobs:
         run: chmod +x gradlew
 
       - name: Run app unit tests
-        run: ./gradlew :app:androidApp:testDebugUnitTest
+        run: ./gradlew :app:androidApp:testDebugUnitTest --refresh-dependencies
 
       - name: Run server unit tests
-        run: ./gradlew :server:test
+        run: ./gradlew :server:test --refresh-dependencies
