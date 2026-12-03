@@ -4,6 +4,7 @@ class JsPlatform : Platform {
     override val name: String = "Web with Kotlin/JS"
     override val type: PlatformType = PlatformType.WEB
     override val isMac: Boolean = false
+    override val version: String = "1.1.5"
     override val initialPath: String?
         get() = try { kotlinx.browser.window.location.pathname } catch (_: Exception) { null }
 
