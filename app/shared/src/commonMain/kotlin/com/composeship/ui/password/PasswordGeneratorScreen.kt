@@ -58,6 +58,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PasswordGeneratorScreen(modifier: Modifier = Modifier) {
+    @Suppress("DEPRECATION")
     val clipboardManager = LocalClipboardManager.current
     var lengthText by remember { mutableStateOf("16") }
     var quantityText by remember { mutableStateOf("4") }

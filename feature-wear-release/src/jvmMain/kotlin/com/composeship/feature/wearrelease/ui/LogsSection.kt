@@ -32,6 +32,7 @@ fun LogsSection(
 ) {
     val listState: LazyListState = rememberLazyListState()
     var autoScroll by remember { mutableStateOf(true) }
+    @Suppress("DEPRECATION")
     val clipboardManager: ClipboardManager = LocalClipboardManager.current
 
     Column(modifier = modifier.fillMaxWidth()) {

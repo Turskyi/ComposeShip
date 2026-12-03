@@ -49,6 +49,7 @@ fun Base64EncodeSection(modifier: Modifier = Modifier) {
     var encodedText by remember { mutableStateOf<String?>(null) }
     var errorMessage by remember { mutableStateOf("") }
     var copied by remember { mutableStateOf(false) }
+    @Suppress("DEPRECATION")
     val clipboardManager = LocalClipboardManager.current
     val fileReadError = stringResource(Res.string.base64_file_read_error)
     val fileTooLargeError = stringResource(Res.string.base64_file_too_large)

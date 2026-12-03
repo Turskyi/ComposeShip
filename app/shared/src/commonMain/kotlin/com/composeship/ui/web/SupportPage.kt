@@ -50,6 +50,7 @@ fun SupportPage(
     modifier: Modifier = Modifier,
     onHomeClick: () -> Unit = {}
 ) {
+    @Suppress("DEPRECATION")
     val clipboardManager = LocalClipboardManager.current
     var copiedText by remember { mutableStateOf<String?>(null) }
 

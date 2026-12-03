@@ -49,6 +49,7 @@ fun Base64DecodeSection(modifier: Modifier = Modifier) {
     var errorMessage by remember { mutableStateOf("") }
     var prettyPrintEnabled by remember { mutableStateOf(false) }
     var copied by remember { mutableStateOf(false) }
+    @Suppress("DEPRECATION")
     val clipboardManager = LocalClipboardManager.current
 
     val invalidBase64Error = stringResource(Res.string.base64_decode_error)

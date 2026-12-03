@@ -30,12 +30,12 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -90,6 +90,7 @@ fun CloudRunDeployScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
+    @Suppress("DEPRECATION")
     val clipboardManager = LocalClipboardManager.current
     val platform = remember { getPlatform() }
     var showInfoDialog by remember { mutableStateOf(false) }
@@ -421,7 +422,7 @@ fun CloudRunDeployScreen(
                             enabled = !state.isDeploying,
                             label = { Text(stringResource(Res.string.service_name_label)) },
                             modifier = Modifier.menuAnchor(
-                                MenuAnchorType.PrimaryNotEditable,
+                                ExposedDropdownMenuAnchorType.PrimaryNotEditable,
                                 true,
                             ).fillMaxWidth(),
                             trailingIcon = {
