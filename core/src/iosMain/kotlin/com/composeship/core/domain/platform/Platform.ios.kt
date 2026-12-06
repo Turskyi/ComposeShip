@@ -7,7 +7,7 @@ class IOSPlatform: Platform {
     override val name: String = UIDevice.currentDevice.systemName() + " " + UIDevice.currentDevice.systemVersion
     override val type: PlatformType = PlatformType.IOS
     override val isMac: Boolean = false
-    override val version: String = (NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String) ?: "1.1.5"
+    override val version: String = (NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String) ?: APP_VERSION
 }
 
 actual fun getPlatform(): Platform = IOSPlatform()

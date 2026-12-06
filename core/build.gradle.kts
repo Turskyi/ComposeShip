@@ -44,7 +44,26 @@ kotlin {
        }
     }
 
+    val versionName = libs.versions.versionName.get()
+
+    val generateAppVersionFile = tasks.register("generateAppVersionFile") {
+        val outputDir = layout.buildDirectory.dir("generated/sources/appVersion/kotlin")
+        outputs.dir(outputDir)
+        doLast {
+            val file = outputDir.get().dir("com/composeship/core/domain/platform/AppVersion.kt").asFile
+            file.parentFile.mkdirs()
+            file.writeText("""
+                package com.composeship.core.domain.platform
+
+                internal const val APP_VERSION = "$versionName"
+            """.trimIndent())
+        }
+    }
+
     sourceSets {
+        commonMain {
+            kotlin.srcDir(generateAppVersionFile.map { it.outputs.files.singleFile })
+        }
         androidMain.dependencies {
             implementation(libs.androidx.appcompat)
         }

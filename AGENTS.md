@@ -16,6 +16,8 @@
 
 - **Exhaustive Code Inspection**: Never ask the user questions about project configuration, dependencies, tracking, or app capabilities that can be discovered by inspecting project files. Always investigate build files (`build.gradle.kts`), manifests, and source code first before answering or proposing configurations.
 
+- **Dynamic Values**: Never hardcode values that originate from configuration files or build scripts (such as app versions, package identifiers, or environment parameters). Always derive them dynamically from sources like `libs.versions.toml` or Gradle build configurations.
+
 ### File Maintenance & Guidelines Limit
 
 - The AGENTS.md file must never exceed 200 lines, and this rule must always be
