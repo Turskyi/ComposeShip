@@ -279,7 +279,11 @@ Poprawki błędów i usprawnienia wydajności. Ta wersja zawiera drobne poprawki
                 serviceAccountPath = sa,
                 packageName = pkg,
                 keystorePath = ks,
-                keystoreAlias = alias
+                keystoreAlias = alias,
+                savedServiceAccountPath = sa,
+                savedPackageName = pkg,
+                savedKeystorePath = ks,
+                savedKeystoreAlias = alias
             )
         }
     }
@@ -291,23 +295,32 @@ Poprawki błędów i usprawnienia wydajności. Ta wersja zawiera drobne poprawki
     }
 
     private suspend fun performSaveCredentials() {
+        val current = _state.value
         credentialService.saveCredential(
             "wear_service_account",
-            _state.value.serviceAccountPath
+            current.serviceAccountPath
         )
         credentialService.saveCredential(
             "wear_package_name",
-            _state.value.packageName
+            current.packageName
         )
         credentialService.saveCredential(
             "wear_keystore_path",
-            _state.value.keystorePath
+            current.keystorePath
         )
         credentialService.saveCredential(
             "wear_keystore_alias",
-            _state.value.keystoreAlias
+            current.keystoreAlias
         )
-        _state.update { it.copy(lastOutputLines = it.lastOutputLines + "Credentials saved.") }
+        _state.update {
+            it.copy(
+                savedServiceAccountPath = it.serviceAccountPath,
+                savedPackageName = it.packageName,
+                savedKeystorePath = it.keystorePath,
+                savedKeystoreAlias = it.keystoreAlias,
+                lastOutputLines = it.lastOutputLines + "Credentials saved."
+            )
+        }
     }
 
     fun onServiceAccountPathChanged(path: String) {

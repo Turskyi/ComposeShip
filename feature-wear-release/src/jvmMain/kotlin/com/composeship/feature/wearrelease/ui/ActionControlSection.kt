@@ -29,7 +29,7 @@ fun ActionControlSection(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Button(
                 onClick = { viewModel.saveCredentials() },
-                enabled = !state.buildInProgress
+                enabled = !state.buildInProgress && state.isCredentialsDirty
             ) {
                 Text(stringResource(Res.string.wear_save_credentials_label))
             }
