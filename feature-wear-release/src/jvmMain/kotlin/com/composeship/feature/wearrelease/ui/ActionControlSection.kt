@@ -55,12 +55,5 @@ fun ActionControlSection(
                 modifier = Modifier.padding(top = 8.dp)
             )
         }
-
-        if (state.needsConfirmation) {
-            Text(
-                "Production upload requires confirmation — press Upload again to confirm.",
-                modifier = Modifier.padding(top = 8.dp)
-            )
-        }
     }
 }

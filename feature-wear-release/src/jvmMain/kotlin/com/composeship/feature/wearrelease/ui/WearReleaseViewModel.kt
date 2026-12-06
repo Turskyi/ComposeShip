@@ -509,16 +509,6 @@ Poprawki błędów i usprawnienia wydajności. Ta wersja zawiera drobne poprawki
                     }
                 }
 
-                if (_state.value.track == "production" && !_state.value.needsConfirmation) {
-                    _state.update {
-                        it.copy(
-                            needsConfirmation = true,
-                            lastOutputLines = it.lastOutputLines + "Production selected — press Upload again to confirm."
-                        )
-                    }
-                    return@launch
-                }
-
                 val signed: String =
                     signAabIfNeeded(projectRoot, aab) ?: return@launch
 

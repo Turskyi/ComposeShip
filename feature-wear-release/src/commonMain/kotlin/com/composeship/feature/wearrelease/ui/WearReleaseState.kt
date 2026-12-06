@@ -17,7 +17,6 @@ data class WearReleaseState(
     val savedKeystorePath: String = "",
     val savedKeystoreAlias: String = "",
     val track: String = "production",
-    val needsConfirmation: Boolean = false,
     val statusMessage: String? = null,
     val isStatusError: Boolean = false
 ) {
