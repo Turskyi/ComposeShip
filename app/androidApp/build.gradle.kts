@@ -92,7 +92,11 @@ dependencies {
 
 android {
     namespace = libs.versions.applicationId.get()
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         applicationId = libs.versions.applicationId.get()

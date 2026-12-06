@@ -14,49 +14,63 @@ compose.resources {
 kotlin {
     iosArm64()
     iosSimulatorArm64()
-    
+
     jvm()
-    
+
     js {
         browser {
             binaries.executable()
         }
     }
-    
+
     wasmJs {
         browser()
     }
 
     @Suppress("DEPRECATION")
     androidLibrary {
-       namespace = "com.composeship.core"
-       compileSdk = libs.versions.android.compileSdk.get().toInt()
-       minSdk = libs.versions.android.minSdk.get().toInt()
+        namespace = "com.composeship.core"
+        compileSdk {
+            version = release(37) {
+                minorApiLevel = 2
+            }
+        }
+        minSdk = libs.versions.android.minSdk.get().toInt()
 
-       compilerOptions {
-           jvmTarget = JvmTarget.JVM_11
-       }
-       androidResources {
-           enable = true
-       }
-       withHostTest {
-           isIncludeAndroidResources = true
-       }
+        compilerOptions {
+            jvmTarget = JvmTarget.JVM_11
+        }
+        androidResources {
+            enable = true
+        }
+        withHostTest {
+            isIncludeAndroidResources = true
+        }
     }
 
     val versionName = libs.versions.versionName.get()
 
-    val generateAppVersionFile = tasks.register("generateAppVersionFile") {
-        val outputDir = layout.buildDirectory.dir("generated/sources/appVersion/kotlin")
+    val generateAppVersionFile = tasks.register(
+        "generateAppVersionFile",
+    ) {
+        description =
+            "Generates AppVersion.kt with the current app version name"
+        val outputDir =
+            layout.buildDirectory.dir(
+                "generated/sources/appVersion/kotlin",
+            )
         outputs.dir(outputDir)
         doLast {
-            val file = outputDir.get().dir("com/composeship/core/domain/platform/AppVersion.kt").asFile
+            val file = outputDir.get()
+                .dir("com/composeship/core/domain/platform/AppVersion.kt").asFile
             file.parentFile.mkdirs()
-            file.writeText("""
+            file.writeText(
+                """
                 package com.composeship.core.domain.platform
 
                 internal const val APP_VERSION = "$versionName"
-            """.trimIndent())
+            """.trimIndent()
+            )
         }
     }
 

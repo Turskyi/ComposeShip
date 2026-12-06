@@ -1,4 +1,3 @@
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -30,16 +29,20 @@ kotlin {
         browser()
     }
     
-    @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
         browser()
     }
-    
+
+    @Suppress("DEPRECATION")
     androidLibrary {
        namespace = "com.composeship.app.shared"
-       compileSdk = libs.versions.android.compileSdk.get().toInt()
+       compileSdk {
+           version = release(37) {
+               minorApiLevel = 2
+           }
+       }
        minSdk = libs.versions.android.minSdk.get().toInt()
-    
+
        compilerOptions {
            jvmTarget = JvmTarget.JVM_11
        }
@@ -50,7 +53,7 @@ kotlin {
            isIncludeAndroidResources = true
        }
     }
-    
+
     sourceSets {
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
@@ -61,6 +64,7 @@ kotlin {
             api(libs.compose.runtime)
             api(libs.compose.foundation)
             api(libs.compose.material3)
+            @Suppress("DEPRECATION")
             api(compose.materialIconsExtended)
             api(libs.compose.ui)
             api(libs.compose.components.resources)
