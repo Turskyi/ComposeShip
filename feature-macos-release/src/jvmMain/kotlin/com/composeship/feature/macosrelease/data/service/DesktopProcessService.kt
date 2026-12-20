@@ -17,7 +17,17 @@ class DesktopProcessService : ProcessService {
         directory: String?,
         env: Map<String, String>
     ): Flow<ProcessOutput> = callbackFlow {
-        val processBuilder = ProcessBuilder(command)
+        val isWindows = System.getProperty("os.name").lowercase().contains("win")
+        val realCommand = if (command.firstOrNull() == "./gradlew" || command.firstOrNull() == "gradlew") {
+            if (isWindows) {
+                listOf("cmd.exe", "/c", "gradlew.bat") + command.drop(1)
+            } else {
+                listOf("/bin/sh", "./gradlew") + command.drop(1)
+            }
+        } else {
+            command
+        }
+        val processBuilder = ProcessBuilder(realCommand)
         directory?.let { processBuilder.directory(File(it)) }
         processBuilder.environment().putAll(env)
         processBuilder.redirectErrorStream(false)

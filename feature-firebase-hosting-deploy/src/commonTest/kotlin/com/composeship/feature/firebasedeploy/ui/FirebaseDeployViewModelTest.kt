@@ -81,6 +81,7 @@ class FirebaseDeployViewModelTest {
         override fun length(path: String): Long = files[path]?.length?.toLong() ?: 0L
         override fun listFiles(path: String): List<String> = files.keys.filter { it.startsWith(path) }
         override fun getUserHome(): String = "/user/home"
+        override fun getTempDir(): String = "/tmp"
         override fun readFile(path: String): String? = files[path]
         override suspend fun pickDirectory(): String? = null
         override suspend fun pickFile(extension: String?): String? = null

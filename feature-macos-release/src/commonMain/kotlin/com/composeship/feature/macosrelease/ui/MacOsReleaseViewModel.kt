@@ -898,7 +898,7 @@ class MacOsReleaseViewModel(
         if (exitCode == 0) {
             appendLog("Icon successfully generated at $targetIcns")
             // Verify final .icns by extracting it back to a temp folder
-            val verifyDir = "/tmp/verify.iconset"
+            val verifyDir = "${fileSystemService.getTempDir()}/verify.iconset"
             executeCommand(listOf("rm", "-rf", verifyDir), logCommand = true)
             executeCommand(listOf("mkdir", "-p", verifyDir), logCommand = true)
             executeCommand(
@@ -1013,7 +1013,7 @@ class MacOsReleaseViewModel(
 
                 // Final Checkpoint 3: Verify the icon in the bundle
                 appendLog("Verifying icon inside .app bundle...")
-                val bundleVerifyDir = "/tmp/verify_bundle_icon.iconset"
+                val bundleVerifyDir = "${fileSystemService.getTempDir()}/verify_bundle_icon.iconset"
                 executeCommand(listOf("rm", "-rf", bundleVerifyDir), logCommand = true)
                 executeCommand(listOf("mkdir", "-p", bundleVerifyDir), logCommand = true)
                 executeCommand(
@@ -1219,8 +1219,8 @@ class MacOsReleaseViewModel(
         var entitlementsPath = baseEntitlementsPath
 
         if (provProfile != null) {
-            val profilePlist = "/tmp/composeship_profile.plist"
-            val runtimeEntitlements = "/tmp/composeship_runtime_entitlements.plist"
+            val profilePlist = "${fileSystemService.getTempDir()}/composeship_profile.plist"
+            val runtimeEntitlements = "${fileSystemService.getTempDir()}/composeship_runtime_entitlements.plist"
             appendLog("Extracting provisioning profile entitlements for signing...")
 
             val script = "if [ -f \"$appPath/Contents/embedded.provisionprofile\" ]; then\n" +
@@ -1599,8 +1599,8 @@ class MacOsReleaseViewModel(
             }
 
             val safeBundleId = bundleId.map { if (it.isLetterOrDigit()) it else '_' }.joinToString("")
-            val profilePlist = "/tmp/composeship_extension_${safeBundleId}_$index.plist"
-            val entitlementsPath = "/tmp/composeship_extension_${safeBundleId}_$index.entitlements.plist"
+            val profilePlist = "${fileSystemService.getTempDir()}/composeship_extension_${safeBundleId}_$index.plist"
+            val entitlementsPath = "${fileSystemService.getTempDir()}/composeship_extension_${safeBundleId}_$index.entitlements.plist"
             val extractionScript = "set -e\n" +
                 "security cms -D -i ${shellQuote(profile)} > ${shellQuote(profilePlist)}\n" +
                 "/usr/libexec/PlistBuddy -x -c 'Print :Entitlements' ${shellQuote(profilePlist)} > ${shellQuote(entitlementsPath)}\n" +

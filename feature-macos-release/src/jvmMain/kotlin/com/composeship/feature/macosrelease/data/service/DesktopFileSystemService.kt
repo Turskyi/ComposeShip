@@ -41,6 +41,8 @@ class DesktopFileSystemService : FileSystemService {
 
     override fun getUserHome(): String? = System.getProperty("user.home")
 
+    override fun getTempDir(): String = (System.getProperty("java.io.tmpdir") ?: "/tmp").trimEnd('/')
+
     override fun readFile(path: String): String? {
         return try {
             File(path).readText()

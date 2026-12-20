@@ -149,6 +149,7 @@ class MacOsReleaseViewModelTest {
                 .distinct()
         }
         override fun getUserHome(): String = "/user/home"
+        override fun getTempDir(): String = "/tmp"
         override fun readFile(path: String): String? = files[path]
         override suspend fun pickDirectory(): String? = null
         override suspend fun pickFile(extension: String?): String? = null
