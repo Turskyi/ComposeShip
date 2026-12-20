@@ -68,6 +68,13 @@ kotlin {
         }
 
         @Suppress("unused", "DEPRECATION")
+        val commonTest by getting {
+            dependencies {
+                implementation(libs.kotlin.test)
+            }
+        }
+
+        @Suppress("unused", "DEPRECATION")
         val jvmMain by getting {
             dependencies {
                 implementation(compose.desktop.currentOs)

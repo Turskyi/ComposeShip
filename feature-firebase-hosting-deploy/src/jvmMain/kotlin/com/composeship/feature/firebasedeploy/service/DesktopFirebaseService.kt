@@ -7,20 +7,27 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import java.nio.file.Files
+import java.nio.file.Paths
 
 class DesktopFirebaseService(
     private val processService: ProcessService
 ) : FirebaseService {
     override fun deploy(projectRoot: String): Flow<ProcessOutput> = flow {
-        emit(ProcessOutput.Stdout("Building WASM distribution..."))
-        
-        val webModule = listOf("app/webApp", "composeApp", "webApp").firstOrNull { module ->
-            Files.exists(java.nio.file.Paths.get(projectRoot, *module.split("/").toTypedArray(), "build.gradle.kts"))
-        } ?: "composeApp"
+        val isFlutterProject = Files.exists(Paths.get(projectRoot, "pubspec.yaml"))
 
-        val gradleProject = if (webModule.startsWith(":")) webModule else ":${webModule.replace('/', ':')}"
-        val gradleTask = "$gradleProject:wasmJsBrowserDistribution"
-        val buildCommand = listOf("./gradlew", gradleTask)
+        val buildCommand = if (isFlutterProject) {
+            emit(ProcessOutput.Stdout("Building Flutter web distribution..."))
+            listOf("flutter", "build", "web", "--release")
+        } else {
+            emit(ProcessOutput.Stdout("Building WASM distribution..."))
+            val webModule = listOf("app/webApp", "composeApp", "webApp").firstOrNull { module ->
+                Files.exists(Paths.get(projectRoot, *module.split("/").toTypedArray(), "build.gradle.kts"))
+            } ?: "composeApp"
+
+            val gradleProject = if (webModule.startsWith(":")) webModule else ":${webModule.replace('/', ':')}"
+            val gradleTask = "$gradleProject:wasmJsBrowserDistribution"
+            listOf("./gradlew", gradleTask)
+        }
         
         var buildExitCode = -1
         processService.execute(buildCommand, directory = projectRoot).collect { output ->

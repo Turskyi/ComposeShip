@@ -49,15 +49,16 @@ class FirebaseDeployViewModel(
 
         val firebaseJsonMatch = fileSystemService.exists("$path/firebase.json")
         val possibleWebModules = listOf("composeApp", "app/webApp", "webApp")
-        val validModuleFound = possibleWebModules.any { module ->
+        val isComposeWeb = possibleWebModules.any { module ->
             fileSystemService.exists("$path/$module/build.gradle.kts")
         }
+        val isFlutterWeb = fileSystemService.exists("$path/pubspec.yaml")
 
-        if (!firebaseJsonMatch || !validModuleFound) {
+        if (!firebaseJsonMatch || (!isComposeWeb && !isFlutterWeb)) {
             _state.update {
                 it.copy(
                     isProjectValid = false,
-                    projectValidationError = "Project must contain firebase.json and a web module (e.g. ':composeApp' or ':app:webApp')"
+                    projectValidationError = "Project must contain firebase.json and a web module (e.g. ':composeApp', ':app:webApp', or Flutter 'pubspec.yaml')"
                 )
             }
             return

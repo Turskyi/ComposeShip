@@ -80,7 +80,7 @@
     <string name="no_services_found">No services found in this region. Type a new name (or an existing name from another region) to proceed.</string>
 
     <string name="firebase_deploy_title">Firebase Hosting Deployer</string>
-    <string name="firebase_deploy_desc">Deploy your WASM web application to Firebase Hosting.</string>
+    <string name="firebase_deploy_desc">Deploy your Compose Multiplatform or Flutter web application to Firebase Hosting.</string>
     <string name="firebase_deploy_button">Deploy to Firebase</string>
 
     <string name="feature_macos">macOS</string>

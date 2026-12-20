@@ -72,7 +72,7 @@
     <string name="no_services_found">У цьому регіоні не знайдено жодного сервісу. Введіть нову назву (або існуючу назву з іншого регіону), щоб продовжити.</string>
 
     <string name="firebase_deploy_title">Firebase Hosting Deployer</string>
-    <string name="firebase_deploy_desc">Розгорніть вашу WASM веб-програму на Firebase Hosting.</string>
+    <string name="firebase_deploy_desc">Розгорніть вашу веб-програму Compose Multiplatform або Flutter на Firebase Hosting.</string>
     <string name="firebase_deploy_button">Розгорнути на Firebase</string>
 
     <string name="feature_macos">macOS</string>
