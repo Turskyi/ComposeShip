@@ -1,8 +1,8 @@
 [versions]
 applicationId = "com.composeship"
 dockName = "ComposeShip"
-versionName = "1.1.7"
-versionCode = "17"
+versionName = "1.1.8"
+versionCode = "18"
 
 agp = "9.5.3"
 android-compileSdk = "37"

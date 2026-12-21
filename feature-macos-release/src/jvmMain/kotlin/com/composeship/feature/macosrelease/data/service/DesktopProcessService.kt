@@ -12,6 +12,85 @@ import java.io.File
 import java.io.InputStreamReader
 
 class DesktopProcessService : ProcessService {
+
+    private val systemAndShellPath: String by lazy {
+        val isWindows = System.getProperty("os.name").lowercase().contains("win")
+        val userHome = System.getProperty("user.home") ?: ""
+        val pathSeparator = File.pathSeparator
+
+        val pathEntries = mutableListOf<String>()
+
+        // 1. Existing System PATH
+        val envPath = System.getenv("PATH")
+        if (!envPath.isNullOrBlank()) {
+            pathEntries.addAll(envPath.split(pathSeparator))
+        }
+
+        // 2. Query user login shell PATH on macOS/Linux
+        if (!isWindows) {
+            try {
+                val shell = if (File("/bin/zsh").exists()) "/bin/zsh" else "/bin/bash"
+                val proc = ProcessBuilder(shell, "-l", "-c", "echo \$PATH")
+                    .redirectError(ProcessBuilder.Redirect.DISCARD)
+                    .start()
+                val output = proc.inputStream.bufferedReader().readText().trim()
+                if (proc.waitFor() == 0 && output.isNotEmpty()) {
+                    pathEntries.addAll(output.split(pathSeparator))
+                }
+            } catch (_: Exception) {
+                // Ignore shell resolution failure
+            }
+        }
+
+        // 3. Fallback well-known binary directories
+        val fallbackDirs = if (isWindows) {
+            listOf(
+                "$userHome\\flutter\\bin",
+                "$userHome\\AppData\\Local\\Pub\\Cache\\bin"
+            )
+        } else {
+            listOf(
+                "/opt/homebrew/bin",
+                "/opt/homebrew/sbin",
+                "/usr/local/bin",
+                "/usr/local/sbin",
+                "$userHome/flutter/bin",
+                "$userHome/.flutter/bin",
+                "$userHome/fvm/default/bin",
+                "$userHome/developer/flutter/bin",
+                "$userHome/Development/flutter/bin",
+                "$userHome/development/flutter/bin",
+                "$userHome/.pub-cache/bin",
+                "$userHome/.local/bin",
+                "$userHome/bin"
+            )
+        }
+
+        pathEntries.addAll(fallbackDirs)
+
+        pathEntries
+            .filter { it.isNotBlank() && File(it).isDirectory }
+            .distinct()
+            .joinToString(pathSeparator)
+    }
+
+    private fun resolveExecutable(command: List<String>): List<String> {
+        val first = command.firstOrNull() ?: return command
+        if (first.contains(File.separator) || first.startsWith(".")) {
+            return command
+        }
+
+        val searchPaths = systemAndShellPath.split(File.pathSeparator)
+        for (dirPath in searchPaths) {
+            val candidate = File(dirPath, first)
+            if (candidate.exists() && candidate.canExecute()) {
+                return listOf(candidate.absolutePath) + command.drop(1)
+            }
+        }
+
+        return command
+    }
+
     override fun execute(
         command: List<String>,
         directory: String?,
@@ -25,11 +104,14 @@ class DesktopProcessService : ProcessService {
                 listOf("/bin/sh", "./gradlew") + command.drop(1)
             }
         } else {
-            command
+            resolveExecutable(command)
         }
+
         val processBuilder = ProcessBuilder(realCommand)
         directory?.let { processBuilder.directory(File(it)) }
-        processBuilder.environment().putAll(env)
+        val environment = processBuilder.environment()
+        environment["PATH"] = systemAndShellPath
+        environment.putAll(env)
         processBuilder.redirectErrorStream(false)
 
         var process: Process? = null
