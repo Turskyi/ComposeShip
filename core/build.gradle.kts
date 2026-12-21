@@ -55,6 +55,7 @@ kotlin {
     ) {
         description =
             "Generates AppVersion.kt with the current app version name"
+        inputs.property("versionName", versionName)
         val outputDir =
             layout.buildDirectory.dir(
                 "generated/sources/appVersion/kotlin",
