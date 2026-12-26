@@ -75,11 +75,12 @@ class DesktopProcessService : ProcessService {
     }
 
     private fun buildCommandString(command: List<String>): String {
+        val safePattern = Regex("^[a-zA-Z0-9_./:-]+$")
         return command.joinToString(" ") { arg ->
-            if (arg.contains(" ") || arg.contains("\"") || arg.contains("'") || arg.contains("$") || arg.isEmpty()) {
-                "'" + arg.replace("'", "'\\''") + "'"
-            } else {
+            if (safePattern.matches(arg)) {
                 arg
+            } else {
+                "'" + arg.replace("'", "'\\''") + "'"
             }
         }
     }
