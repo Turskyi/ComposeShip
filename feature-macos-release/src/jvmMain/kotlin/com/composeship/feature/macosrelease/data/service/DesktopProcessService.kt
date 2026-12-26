@@ -74,21 +74,14 @@ class DesktopProcessService : ProcessService {
             .joinToString(pathSeparator)
     }
 
-    private fun resolveExecutable(command: List<String>): List<String> {
-        val first = command.firstOrNull() ?: return command
-        if (first.contains(File.separator) || first.startsWith(".")) {
-            return command
-        }
-
-        val searchPaths = systemAndShellPath.split(File.pathSeparator)
-        for (dirPath in searchPaths) {
-            val candidate = File(dirPath, first)
-            if (candidate.exists() && candidate.canExecute()) {
-                return listOf(candidate.absolutePath) + command.drop(1)
+    private fun buildCommandString(command: List<String>): String {
+        return command.joinToString(" ") { arg ->
+            if (arg.contains(" ") || arg.contains("\"") || arg.contains("'") || arg.contains("$") || arg.isEmpty()) {
+                "'" + arg.replace("'", "'\\''") + "'"
+            } else {
+                arg
             }
         }
-
-        return command
     }
 
     override fun execute(
@@ -97,14 +90,17 @@ class DesktopProcessService : ProcessService {
         env: Map<String, String>
     ): Flow<ProcessOutput> = callbackFlow {
         val isWindows = System.getProperty("os.name").lowercase().contains("win")
-        val realCommand = if (command.firstOrNull() == "./gradlew" || command.firstOrNull() == "gradlew") {
-            if (isWindows) {
-                listOf("cmd.exe", "/c", "gradlew.bat") + command.drop(1)
-            } else {
-                listOf("/bin/sh", "./gradlew") + command.drop(1)
-            }
+        val commandString = buildCommandString(command)
+
+        val realCommand = if (isWindows) {
+            listOf("cmd.exe", "/c", commandString)
         } else {
-            resolveExecutable(command)
+            val shell = when {
+                File("/bin/zsh").exists() -> "/bin/zsh"
+                File("/bin/bash").exists() -> "/bin/bash"
+                else -> "/bin/sh"
+            }
+            listOf(shell, "-l", "-c", commandString)
         }
 
         val processBuilder = ProcessBuilder(realCommand)
@@ -145,6 +141,11 @@ class DesktopProcessService : ProcessService {
                 close()
             }
         } catch (e: Exception) {
+            if (isAppSandboxed()) {
+                val execName = command.firstOrNull() ?: "binary"
+                trySend(ProcessOutput.Stderr("macOS App Sandbox policy (active in TestFlight / App Store builds) prevents spawning external CLI tools ('$execName')."))
+                trySend(ProcessOutput.Stderr("To build and deploy local projects with your local CLI tools, please use a direct non-sandboxed build of ComposeShip."))
+            }
             trySend(ProcessOutput.Error(e))
             close(e)
         }
@@ -156,5 +157,11 @@ class DesktopProcessService : ProcessService {
                 }
             }
         }
+    }
+
+    private fun isAppSandboxed(): Boolean {
+        val containerId = System.getenv("APP_SANDBOX_CONTAINER_ID")
+        val userHome = System.getProperty("user.home") ?: ""
+        return !containerId.isNullOrEmpty() || userHome.contains("/Containers/")
     }
 }
